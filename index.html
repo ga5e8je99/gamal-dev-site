@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جمال أحمد — مواقع وأنظمة ويب للشركات</title>
+<meta name="description" content="ببني مواقع، متاجر إلكترونية، وأنظمة إدارة (ERP) للشركات المصرية. فول-ستاك ديفيلوبر: React وNext.js وNode وPostgreSQL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1526;
+    --ink-2:#39445c;
+    --muted:#6b768d;
+    --line:#e5e9f0;
+    --bg:#ffffff;
+    --bg-soft:#f6f8fb;
+    --brand:#0f6b4f;
+    --brand-2:#128a63;
+    --brand-soft:#e8f5ef;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    line-height:1.75;font-size:17px;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header.site{
+    position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .mark{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:var(--brand);color:#fff;font-size:15px;font-weight:800;
+  }
+  .nav-links{display:flex;gap:22px;font-size:15px;color:var(--ink-2)}
+  .nav-links a:hover{color:var(--brand)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 22px;border-radius:12px;font-weight:700;font-size:16px;
+    border:1px solid transparent;cursor:pointer;font-family:inherit;transition:.15s;
+  }
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-2)}
+  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+  .btn-wa{background:#1faa53;color:#fff}
+  .btn-wa:hover{background:#189247}
+  .hero{padding:72px 0 56px;background:
+    radial-gradient(900px 420px at 85% -10%, #e8f5ef 0%, transparent 60%),
+    radial-gradient(700px 380px at 10% 0%, #eef3fb 0%, transparent 55%);
+  }
+  .hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.28;margin:0 0 18px;font-weight:800;letter-spacing:-.3px}
+  .hero p.lead{font-size:clamp(17px,2vw,20px);color:var(--ink-2);margin:0 0 30px;max-width:680px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+  .hero-note{margin-top:18px;font-size:14.5px;color:var(--muted)}
+  .tag{
+    display:inline-block;background:var(--brand-soft);color:#0b5c43;font-weight:700;
+    font-size:13.5px;padding:6px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  section{padding:64px 0}
+  .sec-head{margin-bottom:34px;max-width:720px}
+  .sec-head h2{font-size:clamp(24px,3vw,34px);margin:0 0 10px;font-weight:800;letter-spacing:-.2px}
+  .sec-head p{margin:0;color:var(--muted)}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g6{grid-template-columns:repeat(3,1fr)}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px 24px;transition:.18s;
+  }
+  .card:hover{border-color:#c9d6cc;box-shadow:0 12px 30px -18px rgba(13,21,38,.35);transform:translateY(-2px)}
+  .card h3{margin:0 0 8px;font-size:19px;font-weight:800}
+  .card p{margin:0;color:var(--ink-2);font-size:15.5px}
+  .ico{
+    width:44px;height:44px;border-radius:12px;background:var(--brand-soft);
+    display:grid;place-items:center;margin-bottom:16px;font-size:20px;
+  }
+  .work{background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .work-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .work-card .kicker{font-size:12.5px;font-weight:800;letter-spacing:.4px;color:var(--brand);margin-bottom:10px}
+  .work-card h3{margin:0 0 10px;font-size:19px;font-weight:800}
+  .work-card p{margin:0;color:var(--ink-2);font-size:15.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-size:12.5px;font-weight:700;color:var(--ink-2);background:#f1f4f9;border-radius:999px;padding:5px 11px}
+  .steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}
+  .step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step .n{
+    counter-increment:s;width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:12px;
+  }
+  .step h3{font-size:16.5px;margin:0 0 6px;font-weight:800}
+  .step p{margin:0;font-size:14.5px;color:var(--muted)}
+  .contact{background:var(--ink);color:#fff}
+  .contact .sec-head h2{color:#fff}
+  .contact .sec-head p{color:#a8b3c7}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+  form{display:grid;gap:14px}
+  label{font-size:14.5px;font-weight:700;display:block;margin-bottom:6px}
+  input,select,textarea{
+    width:100%;padding:13px 14px;border-radius:11px;border:1px solid #2b364e;
+    background:#16203a;color:#fff;font-family:inherit;font-size:16px;outline:none;
+  }
+  input::placeholder,textarea::placeholder{color:#7d89a1}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(18,138,99,.18)}
+  textarea{resize:vertical;min-height:96px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-note{font-size:13px;color:#93a0b8;margin:2px 0 0}
+  .form-msg{font-size:15px;padding:12px 14px;border-radius:11px;display:none}
+  .form-msg.ok{display:block;background:rgba(31,170,83,.15);border:1px solid rgba(31,170,83,.4);color:#8ff0b6}
+  .form-msg.err{display:block;background:rgba(220,70,70,.14);border:1px solid rgba(220,70,70,.4);color:#ffb3b3}
+  .contact-side h3{font-size:18px;margin:0 0 14px;font-weight:800}
+  .contact-side ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:12px}
+  .contact-side li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;color:#c9d2e2}
+  .contact-side a{color:#fff;font-weight:700}
+  footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media (max-width:900px){
+    .g4,.g6{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .contact-grid{grid-template-columns:1fr;gap:30px}
+  }
+  @media (max-width:640px){
+    .nav-links{display:none}
+    .g2,.g4,.g6,.steps,.row2{grid-template-columns:1fr}
+    section{padding:48px 0}
+    .hero{padding:52px 0 40px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><span class="mark">ج</span> جمال أحمد</a>
+    <nav class="nav-links">
+      <a href="#services">الخدمات</a>
+      <a href="#work">شغل عملته</a>
+      <a href="#how">بنشتغل إزاي</a>
+      <a href="#contact">كلمني</a>
+    </nav>
+    <a class="btn btn-wa" href="https://wa.me/201285645073?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1" target="_blank" rel="noopener">واتساب</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <span class="tag">فول-ستاك ديفيلوبر · متاح لشغل جديد</span>
+      <h1>ببني مواقع وأنظمة ويب بتشغّل شغلك،<br>مش بس شكل حلو على النت</h1>
+      <p class="lead">
+        من الفكرة للتشغيل: موقع تعريفي، متجر إلكتروني، أو نظام إدارة كامل فيه حسابات ومخزون وفواتير.
+        بشتغل React وNext.js في الواجهة، وNode وPostgreSQL في السيرفر.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#contact">اطلب عرض للمشروع</a>
+        <a class="btn btn-ghost" href="https://wa.me/201285645073" target="_blank" rel="noopener">كلمني على واتساب</a>
+      </div>
+      <div class="hero-note">بتكلم عربي وإنجليزي · شغلي بيشتغل على الموبايل قبل اللابتوب</div>
+    </div>
+  </div>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>بتعمل إيه بالظبط؟</h2>
+        <p>بتبني أي حاجة ليها واجهة على النت: من لاندنج بيدج بسيطة لموقع بورتفوليو، لحد نظام إدارة كامل. كل حاجة بتتحل من أولها لآخرها: تصميم، برمجة، تسليم، ودعم.</p>
+      </div>
+      <div class="grid g6">
+        <div class="card">
+          <div class="ico">🧮</div>
+          <h3>أنظمة إدارة و ERP</h3>
+          <p>حسابات، مخزون، فواتير، وصلاحيات للموظفين. نظام واحد بدل عشر ملفات إكسيل.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🛒</div>
+          <h3>متاجر إلكترونية</h3>
+          <p>كتالوج، سلة، تشيك أوت، ولوحة تحكم تدير منها المنتجات والطلبات.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⚙️</div>
+          <h3>تطبيقات ويب</h3>
+          <p>منصات حجز، لوحات تحكم، وربط أنظمتك ببعضها وبواتساب أو تليجرام.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🌐</div>
+          <h3>مواقع تعريفية وبورتفوليو</h3>
+          <p>موقع للشركة أو سايت شخصي يعرض شغلك، سريع وبيفتح على الموبايل.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🚀</div>
+          <h3>صفحات هبوط</h3>
+          <p>لاندنج بيدج لخدمة أو عرض أو حملة إعلانية، ومعاها فورم بيجيبلك بيانات العميل.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🧩</div>
+          <h3>حاجة تانية؟</h3>
+          <p>عندك فكرة مش لاقي لها اسم؟ اكتبها في الفورم وأنا أقولك تتعمل إزاي.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>شغل عملته فعلًا</h2>
+        <p>مش أمثلة نظرية. دي مشاريع اتبنت واشتغلت.</p>
+      </div>
+      <div class="grid g2">
+        <div class="work-card">
+          <div class="kicker">نظام إدارة</div>
+          <h3>Masar ERP</h3>
+          <p>
+            نظام ERP فيه محاسبة ومخزون وفواتير، قاعدة البيانات PostgreSQL.
+            الجزء اللي بفتخر بيه هو المحاسبة: قيود مزدوجة حقيقية، وقفل على صفوف المخزون
+            عشان عمليتين في نفس اللحظة ميبوظوش الكمية.
+          </p>
+          <div class="chips"><span class="chip">PostgreSQL</span><span class="chip">قيود مزدوجة</span><span class="chip">فواتير ومخزون</span></div>
+        </div>
+        <div class="work-card">
+          <div class="kicker">متجر إلكتروني</div>
+          <h3>متجر كتب أونلاين</h3>
+          <p>
+            كتالوج، سلة، تشيك أوت، ولوحة تحكم للطلبات. المتجر شغال ومتاح للعملاء.
+          </p>
+          <div class="chips"><span class="chip">كتالوج</span><span class="chip">تشيك أوت</span><span class="chip">لوحة تحكم</span></div>
+        </div>
+        <div class="work-card">
+          <div class="kicker">منصة حجز</div>
+          <h3>NileNites</h3>
+          <p>
+            منصة حجز بأسعار بتتحسب لحظيًا، وبتطلع للعميل فوتشر قابل للطباعة بعد الحجز.
+          </p>
+          <div class="chips"><span class="chip">أسعار لحظية</span><span class="chip">فوتشرات</span></div>
+        </div>
+        <div class="work-card">
+          <div class="kicker">شغل مع شركة</div>
+          <h3>FXENGIN</h3>
+          <p>
+            تشيك أوت ثنائي اللغة جوه تليجرام ميني آب. إتمام الشراء من الموبايل زاد ٢٥٪ بعد الشغل ده.
+          </p>
+          <div class="chips"><span class="chip">تليجرام ميني آب</span><span class="chip">ثنائي اللغة</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>بنشتغل إزاي؟</h2>
+        <p>أربع خطوات واضحة، وبتشوف شغل حقيقي قبل ما تدفع أي حاجة.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>نتكلم</h3><p>بتقولي شغلك محتاج إيه، وأنا أقولك ينفع يتعمل إزاي وبكام وقت.</p></div>
+        <div class="step"><div class="n">2</div><h3>نسخة تجريبية</h3><p>بتشوف نسخة شغالة على لينك، تجربها بنفسك وتقول رأيك.</p></div>
+        <div class="step"><div class="n">3</div><h3>التسليم</h3><p>بنربط الدومين، وبنحط المحتوى الحقيقي، وبنمشي على كل صفحة.</p></div>
+        <div class="step"><div class="n">4</div><h3>بعد التسليم</h3><p>تعديلات الفترة الأولى، وتدريب سريع على إدارة الموقع.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>ابعتلي تفاصيل مشروعك</h2>
+        <p>سيب بياناتك وأنا برجعلك في أقرب وقت. أو كلمني على واتساب على طول.</p>
+      </div>
+      <div class="contact-grid">
+        <form id="lead-form" novalidate>
+          <div>
+            <label for="f-name">اسمك</label>
+            <input id="f-name" name="name" type="text" placeholder="الاسم" required>
+          </div>
+          <div>
+            <label for="f-business">اسم النشاط أو الشركة</label>
+            <input id="f-business" name="business" type="text" placeholder="مثال: مطعم، عيادة، متجر" required>
+          </div>
+          <div>
+            <label for="f-phone">رقم الموبايل (واتساب)</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required>
+          </div>
+          <div>
+            <label for="f-need">محتاج إيه؟</label>
+            <select id="f-need" name="need">
+              <option value="موقع تعريفي">موقع تعريفي</option>
+              <option value="متجر إلكتروني">متجر إلكتروني</option>
+              <option value="نظام إدارة / ERP">نظام إدارة / ERP</option>
+              <option value="تطبيق ويب أو منصة حجز">تطبيق ويب أو منصة حجز</option>
+              <option value="حاجة تانية">حاجة تانية</option>
+            </select>
+          </div>
+          <div>
+            <label for="f-details">تفاصيل زيادة (اختياري)</label>
+            <textarea id="f-details" name="details" placeholder="اكتب اللي في دماغك بأي تفصيل"></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit" id="f-submit">ابعت الطلب</button>
+          <div class="form-msg" id="f-msg" role="status" aria-live="polite"></div>
+          <p class="form-note">بياناتك بتوصلني أنا بس، ومش بتتبعت لأي حد تاني.</p>
+        </form>
+        <div class="contact-side">
+          <h3>معلومات التواصل</h3>
+          <ul>
+            <li>📱 <span>واتساب: <a href="https://wa.me/201285645073" target="_blank" rel="noopener">0128 564 5073</a></span></li>
+            <li>✉️ <span><a href="mailto:gamal.ahmed.dev@gmail.com">gamal.ahmed.dev@gmail.com</a></span></li>
+            <li>📍 <span>مصر · شغل أونلاين مع أي محافظة</span></li>
+            <li>🕘 <span>برد على الرسايل في نفس اليوم</span></li>
+          </ul>
+          <a class="btn btn-wa" href="https://wa.me/201285645073" target="_blank" rel="noopener">افتح واتساب</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="y">2026</span> جمال أحمد — تطوير ويب وأنظمة</span>
+    <span>متاح للشغل أونلاين في كل محافظات مصر</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+
+  // Lead capture. Fill these two values after the leads table exists.
+  var SUPABASE_URL = "__SUPABASE_URL__";
+  var SUPABASE_ANON_KEY = "__SUPABASE_ANON_KEY__";
+
+  var form = document.getElementById('lead-form');
+  var msg = document.getElementById('f-msg');
+  var btn = document.getElementById('f-submit');
+
+  function show(kind, text){
+    msg.className = 'form-msg ' + kind;
+    msg.textContent = text;
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var data = {
+      name: form.name.value.trim(),
+      business: form.business.value.trim(),
+      phone: form.phone.value.trim(),
+      need: form.need.value,
+      details: form.details.value.trim(),
+      source: 'website'
+    };
+    if(!data.name || !data.business || !data.phone){
+      show('err', 'محتاج الاسم واسم النشاط ورقم الموبايل.');
+      return;
+    }
+    if(!/^[0-9+\s()-]{8,20}$/.test(data.phone)){
+      show('err', 'رقم الموبايل شكله مش مظبوط. اكتبه بالأرقام زي 01xxxxxxxxx.');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'بيبعت...';
+
+    fetch(SUPABASE_URL + '/rest/v1/leads', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(data)
+    }).then(function(r){
+      if(!r.ok) throw new Error('http ' + r.status);
+      form.reset();
+      show('ok', 'وصلني طلبك. هكلمك على الرقم اللي كتبته في أقرب وقت.');
+      btn.disabled = false;
+      btn.textContent = 'ابعت الطلب';
+    }).catch(function(){
+      show('err', 'حصلت مشكلة والطلب مابعتش. كلمني على واتساب 0128 564 5073 أو على الإيميل.');
+      btn.disabled = false;
+      btn.textContent = 'ابعت الطلب';
+    });
+  });
+</script>
+</body>
+</html>
