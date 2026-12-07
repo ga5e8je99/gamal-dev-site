@@ -40,6 +40,16 @@
   .tag{font-size:12px;background:#f1f4f9;color:var(--ink2);border-radius:7px;padding:2px 8px}
   .btn.more{width:100%;justify-content:center;margin:6px 0 0;padding:12px;background:#fff;border-style:dashed}
   .tag.nophone{background:#fdecea;color:#b4451f;font-weight:700}
+  .tag.igbadge{background:#fdf1f6;color:#a3175c;font-weight:700}
+  .tag.ch.wa{background:#e8f5ef;color:#0b5c43}
+  .tag.ch.ig{background:#fdf1f6;color:#a3175c}
+  .tag.ch.both{background:#eef2ff;color:#33418a}
+  .btn.ig{background:#fdf1f6;border-color:#f0c3d8;color:#a3175c}
+  .btn.ig.off{opacity:.6;cursor:not-allowed}
+  .stat.dm{background:#fdf1f6;color:#a3175c}
+  .stat.dm.full{background:#fdecea;color:#b4451f}
+  .chip.view{background:#fdf1f6;border-color:#f0c3d8;color:#a3175c;font-weight:700}
+  .chip.view.on{background:#a3175c;border-color:#a3175c;color:#fff}
   .tag.flag{background:#eef2ff;color:#33418a;font-weight:700}
   .wamsg{margin:0 0 10px;font-size:13px}
   .wamsg summary{cursor:pointer;color:var(--brand);font-weight:700}
@@ -75,6 +85,8 @@
     <div class="filters">
       <input type="search" id="q" placeholder="دوّر بالاسم أو الموبايل…">
       <select id="country"><option value="">كل الدول</option></select>
+      <select id="chan"><option value="">كل القنوات</option><option value="whatsapp">واتساب</option><option value="instagram">إنستجرام</option></select>
+      <button class="chip view" id="igout" type="button">إنستجرام برّه مصر</button>
       <select id="city"><option value="">كل المدن</option></select>
       <select id="cat"><option value="">كل الأنشطة</option></select>
     </div>
@@ -93,7 +105,7 @@
   var SB = "https://dyyevyrferxakxckasvk.supabase.co";
   var KEY = "sb_publishable_nQwXOzumI_cbSUWreZvZ1g_yaPCGiqX";
   var STATUSES = ["جديد","اتكلمت","مهتم","عرض سعر","اتفاق","رفض"];
-  var leads = [], readOnly = false, statusFilter = "";
+  var leads = [], readOnly = false, statusFilter = "", outsideOnly = false;
 
   var el = function(id){ return document.getElementById(id); };
   function toast(){ var t=el('toast'); t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); }, 1400); }
@@ -129,6 +141,28 @@
     if(d.charAt(0)==='0') d = '2'+d;
     return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msgFor(l));
   }
+
+  // Instagram channel. The handle is read from the socials text we already store,
+  // so the board works even before the ig_handle column is filled.
+  var IG_READY = false;                 // flips to true when the approved DM text exists
+  var DM_CAP = 20;
+  var OUTREACH = ["لسه","اتبعت","رد","متابعة"];
+
+  function igHandle(l){
+    if(l.ig_handle) return String(l.ig_handle).replace(/^@/,'');
+    var m = String(l.socials||'').match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+    return m ? m[1].replace(/\.+$/,'') : '';
+  }
+  function igLink(l){ var h = igHandle(l); return h ? ('https://ig.me/m/' + h) : ''; }
+  function channelOf(l){
+    var p = !!l.phone, i = !!igHandle(l);
+    return (p && i) ? 'both' : p ? 'whatsapp' : i ? 'instagram' : '';
+  }
+  function isToday(ts){
+    if(!ts) return false;
+    var d = new Date(ts), n = new Date();
+    return d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate();
+  }
   function weekAgo(){ return Date.now() - 7*24*3600*1000; }
 
   function headers(extra){
@@ -138,7 +172,7 @@
   }
 
   function load(){
-    var base = SB + '/rest/v1/leads?select=id,name,category,area,country,phone,socials,reason,status,notes,follow_up,source_url,score,created_at&order=score.desc,id.asc&limit=1000';
+    var base = SB + '/rest/v1/leads?select=id,name,category,area,country,phone,socials,reason,status,notes,follow_up,source_url,score,created_at,ig_handle,outreach_state,outreach_at&order=score.desc,id.asc&limit=1000';
     var all = [];
     function page(offset){
       return fetch(base + '&offset=' + offset, { headers: headers() }).then(function(r){
@@ -184,18 +218,23 @@
     var total = leads.length;
     var neu = leads.filter(function(l){ return l.status==='جديد'; }).length;
     var wk = leads.filter(function(l){ return l.created_at && new Date(l.created_at).getTime() > weekAgo(); }).length;
+    var dm = leads.filter(function(l){ return isToday(l.outreach_at); }).length;
     el('stats').innerHTML =
       '<span class="stat">إجمالي <b>'+total+'</b></span>' +
       '<span class="stat">جديد <b>'+neu+'</b></span>' +
-      '<span class="stat">دخل الأسبوع ده <b>'+wk+'</b></span>';
+      '<span class="stat">دخل الأسبوع ده <b>'+wk+'</b></span>' +
+      '<span class="stat dm'+(dm>=DM_CAP?' full':'')+'">DMs النهاردة <b>'+dm+'</b>/'+DM_CAP+'</span>';
   }
 
   function filtered(){
     var q = (el('q').value||'').trim().toLowerCase();
-    var city = el('city').value, cat = el('cat').value, country = el('country').value;
+    var city = el('city').value, cat = el('cat').value, country = el('country').value, chan = el('chan').value;
     return leads.filter(function(l){
       if(statusFilter && l.status !== statusFilter) return false;
+      if(outsideOnly && (l.country||'مصر') === 'مصر') return false;
       if(country && (l.country||'') !== country) return false;
+      if(chan === 'whatsapp' && !l.phone) return false;
+      if(chan === 'instagram' && !igHandle(l)) return false;
       if(city && l.area !== city) return false;
       if(cat && l.category !== cat) return false;
       if(q){
@@ -208,16 +247,27 @@
 
   function card(l){
     var socials = (l.socials||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean).slice(0,2);
+    var igH = igHandle(l), ch = channelOf(l);
+    var chTag = ch === 'both' ? '<span class="tag ch both">واتساب + إنستجرام</span>' : ch === 'instagram' ? '<span class="tag ch ig">إنستجرام</span>' : ch === 'whatsapp' ? '<span class="tag ch wa">واتساب</span>' : '';
     var stOpts = STATUSES.map(function(s){ return '<option value="'+esc(s)+'"'+(l.status===s?' selected':'')+'>'+esc(s)+'</option>'; }).join('');
     var h = '<div class="card" data-id="'+esc(l.id)+'">';
     h += '<h3><span>'+esc(l.name)+'</span>'+(l.score?'<span class="score">'+esc(l.score)+'</span>':'')+'</h3>';
-    h += '<div class="tags"><span class="tag">'+esc(l.category||'')+'</span><span class="tag">'+esc(l.area||'')+'</span>'+(l.country&&l.country!=='مصر'?'<span class="tag flag">'+esc(l.country)+'</span>':'')+(l.follow_up?'<span class="tag">متابعة: '+esc(l.follow_up)+'</span>':'')+'</div>';
+    h += '<div class="tags"><span class="tag">'+esc(l.category||'')+'</span><span class="tag">'+esc(l.area||'')+'</span>'+(l.country&&l.country!=='مصر'?'<span class="tag flag">'+esc(l.country)+'</span>':'')+chTag+(l.follow_up?'<span class="tag">متابعة: '+esc(l.follow_up)+'</span>':'')+'</div>';
     h += '<div class="actions">';
     if(l.phone){
       h += '<a class="btn" href="'+telHref(l.phone)+'">📞 '+esc(showPhone(l.phone))+'</a>';
       h += '<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(l)+'">واتساب</a>';
+    } else if(igH){
+      h += '<span class="tag igbadge">مفيش رقم — التواصل إنستجرام</span>';
     } else {
       h += '<span class="tag nophone">مفيش رقم مسجل — التواصل من السوشيال</span>';
+    }
+    if(igH){
+      if(IG_READY){
+        h += '<a class="btn ig" target="_blank" rel="noopener" href="'+igLink(l)+'">إنستجرام DM</a>';
+      } else {
+        h += '<span class="btn ig off" title="النص مستني موافقة جمال، والزرار يتفتح لما يتوافق عليه">إنستجرام — مستني موافقة النص</span>';
+      }
     }
     socials.forEach(function(s,i){ h += '<a class="btn" target="_blank" rel="noopener" href="'+esc(s)+'">سوشيال '+(i+1)+'</a>'; });
     if(l.source_url) h += '<a class="btn src" target="_blank" rel="noopener" href="'+esc(l.source_url)+'">المصدر</a>';
@@ -229,6 +279,10 @@
     h += '<div class="fields">';
     h += '<div class="f"><label>الحالة</label><select data-f="status">'+stOpts+'</select></div>';
     h += '<div class="f"><label>متابعة يوم</label><input type="date" data-f="follow_up" value="'+esc(l.follow_up||'')+'"></div>';
+    if(igH){
+      var oo = OUTREACH.map(function(s){ return '<option value="'+esc(s)+'"'+(l.outreach_state===s?' selected':'')+'>'+esc(s)+'</option>'; }).join('');
+      h += '<div class="f"><label>حالة رسالة إنستجرام</label><select data-f="outreach_state">'+oo+'</select></div>';
+    }
     h += '<div class="f"><label>ملاحظات <span class="saved">تم الحفظ</span></label><textarea data-f="notes" placeholder="اتكلمت مع مين، ووعد بإيه…">'+esc(l.notes||'')+'</textarea></div>';
     h += '</div></div>';
     return h;
@@ -262,12 +316,17 @@
     if(lead){ lead[field] = value; }
     if(readOnly){ toast(); return; }
     var body = {}; body[field] = value === '' ? null : value;
+    if(field === 'outreach_state' && value === 'اتبعت'){
+      var now = new Date().toISOString();
+      body.outreach_at = now;
+      if(lead){ lead.outreach_at = now; }
+    }
     fetch(SB + '/rest/v1/leads?id=eq.' + encodeURIComponent(id), {
       method: 'PATCH', headers: headers({ 'Prefer': 'return=minimal' }), body: JSON.stringify(body)
     }).then(function(r){
       if(!r.ok) throw new Error(r.status);
       var s = cardEl.querySelector('.saved'); if(s){ s.classList.add('on'); setTimeout(function(){ s.classList.remove('on'); }, 1200); }
-      if(field === 'status'){ stats(); }
+      if(field === 'status' || field === 'outreach_state'){ stats(); }
     }).catch(function(e){
       toast(); alert('الحفظ مافيش: ' + e.message);
     });
@@ -277,6 +336,13 @@
   el('city').addEventListener('change', function(){ shown = PAGE; render(); });
   el('cat').addEventListener('change', function(){ shown = PAGE; render(); });
   el('country').addEventListener('change', function(){ shown = PAGE; render(); });
+  el('chan').addEventListener('change', function(){ outsideOnly = false; el('igout').classList.remove('on'); shown = PAGE; render(); });
+  el('igout').onclick = function(){
+    outsideOnly = !outsideOnly;
+    el('igout').classList.toggle('on', outsideOnly);
+    if(outsideOnly) el('chan').value = 'instagram';
+    shown = PAGE; render();
+  };
   load();
 </script>
 </body>
