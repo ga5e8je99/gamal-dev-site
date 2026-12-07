@@ -332,10 +332,8 @@
 <script>
   document.getElementById('y').textContent = new Date().getFullYear();
 
-  // Lead capture: every lead goes straight to his WhatsApp, and is also
-  // written to the leads table when the API is reachable.
-  var SUPABASE_URL = "https://dyyevyrferxakxckasvk.supabase.co";
-  var SUPABASE_ANON_KEY = "sb_publishable_nQwXOzumI_cbSUWreZvZ1g_yaPCGiqX";
+  // Lead capture: every lead goes straight to his WhatsApp with all the
+  // fields filled in, so nothing depends on a server or a database.
   var OWNER_WHATSAPP = "201285645073";
 
   var form = document.getElementById('lead-form');
@@ -375,24 +373,18 @@
     if(data.details) lines.push('تفاصيل: ' + data.details);
     var waUrl = 'https://wa.me/' + OWNER_WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
 
-    // Opens WhatsApp with everything filled in, so the lead reaches him even
-    // if the database write never happens.
-    window.open(waUrl, '_blank');
+    // A real link click is what mobile browsers trust: one tap opens WhatsApp
+    // with the message already written.
+    var a = document.createElement('a');
+    a.href = waUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
 
     show('ok', 'فاتحتلك واتساب بالتفاصيل، ابعت الرسالة وهتوصلي. لو واتساب مافتحش، ابعتلي على الإيميل.');
 
-    if(SUPABASE_ANON_KEY.indexOf('__') === -1){
-      fetch(SUPABASE_URL + '/rest/v1/leads', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify(data)
-      }).catch(function(){});
-    }
     form.reset();
   });
 </script>
