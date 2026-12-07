@@ -138,7 +138,7 @@
   }
 
   function load(){
-    var base = SB + '/rest/v1/leads?select=id,name,category,area,country,phone,socials,reason,status,notes,follow_up,source_url,score,created_at&order=score.desc&limit=1000';
+    var base = SB + '/rest/v1/leads?select=id,name,category,area,country,phone,socials,reason,status,notes,follow_up,source_url,score,created_at&order=score.desc,id.asc&limit=1000';
     var all = [];
     function page(offset){
       return fetch(base + '&offset=' + offset, { headers: headers() }).then(function(r){
