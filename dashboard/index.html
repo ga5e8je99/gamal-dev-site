@@ -39,6 +39,9 @@
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
   .tag{font-size:12px;background:#f1f4f9;color:var(--ink2);border-radius:7px;padding:2px 8px}
   .tag.nophone{background:#fdecea;color:#b4451f;font-weight:700}
+  .wamsg{margin:0 0 10px;font-size:13px}
+  .wamsg summary{cursor:pointer;color:var(--brand);font-weight:700}
+  .wamsg p{margin:6px 0 0;background:#f7faf8;border:1px dashed #cfe3d8;border-radius:9px;padding:8px 10px;color:var(--ink2);line-height:1.75}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   .btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:13.5px;font-weight:700;background:#fff;color:var(--ink)}
   .btn.wa{background:#1faa53;border-color:#1faa53;color:#fff}
@@ -92,7 +95,28 @@
   var el = function(id){ return document.getElementById(id); };
   function toast(){ var t=el('toast'); t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); }, 1400); }
   function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function wa(p){ var d=String(p||'').replace(/\D/g,''); if(d.charAt(0)==='0') d='2'+d; return 'https://wa.me/'+d; }
+  var VARIANTS = [
+    function(n,c){ return 'أهلًا '+n+'، أنا جمال، ديفيلوبر فول-ستاك. شفت '+c+' '+n+' على الخريطة ومفيش ليكم موقع، فقولت أسأل: لو بقى عندكم موقع صغير يعرض الفرع والمنيو والتواصل، ده هيفرق معاكم؟'; },
+    function(n,c){ return 'مساء الخير '+n+'، معاك جمال أحمد، ببني مواقع وأنظمة للشركات. '+c+' زي '+n+' غالبًا بيسألوه على الأسعار والمواعيد على واتساب، فهل فكرتوا في صفحة واحدة تجمع ده بدل الرد اليدوي؟'; },
+    function(n,c){ return 'أهلًا '+n+'، أنا جمال، بشتغل مواقع وأنظمة إدارة. كنت بدوّر على '+c+' في المنطقة ولفت نظري '+n+'. لو فيه نظام بسيط يحجز ويحسب ويحفظ بيانات العملاء، تحب نشوف مع بعض إيه الأنسب ليكم؟'; },
+    function(n,c){ return 'سلام '+n+'، جمال معاك، ديفيلوبر. بشتغل مع '+c+' على مواقع بسيطة وسريعة. '+n+' بتشتغل إزاي دلوقتي: واتساب ولا تليفون؟ وهل الموقع هيساعدكم توصلوا لناس أكتر؟'; },
+    function(n,c){ return 'أهلًا '+n+'، أنا جمال أحمد، ببني مواقع ومتاجر وأنظمة للشركات المصرية. '+n+' ظهر قدامي وأنا بدوّر على '+c+' في المنطقة. لو حابب أقولك في دقيقتين إيه اللي ممكن يتعمل، من غير أي التزام؟'; }
+  ];
+
+  function variantOf(l){
+    var s = String(l.id||'') + '|' + String(l.phone||'') + '|' + String(l.name||'');
+    var h = 0;
+    for(var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) >>> 0; }
+    return h % VARIANTS.length;
+  }
+
+  function msgFor(l){ return VARIANTS[variantOf(l)](l.name||'', l.category||'نشاط'); }
+
+  function waLink(l){
+    var d = String(l.phone||'').replace(/\D/g,'');
+    if(d.charAt(0)==='0') d = '2'+d;
+    return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msgFor(l));
+  }
   function weekAgo(){ return Date.now() - 7*24*3600*1000; }
 
   function headers(extra){
@@ -178,13 +202,16 @@
     h += '<div class="actions">';
     if(l.phone){
       h += '<a class="btn" href="tel:'+esc(l.phone)+'">📞 '+esc(l.phone)+'</a>';
-      h += '<a class="btn wa" target="_blank" rel="noopener" href="'+wa(l.phone)+'">واتساب</a>';
+      h += '<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(l)+'">واتساب</a>';
     } else {
       h += '<span class="tag nophone">مفيش رقم مسجل — التواصل من السوشيال</span>';
     }
     socials.forEach(function(s,i){ h += '<a class="btn" target="_blank" rel="noopener" href="'+esc(s)+'">سوشيال '+(i+1)+'</a>'; });
     if(l.source_url) h += '<a class="btn src" target="_blank" rel="noopener" href="'+esc(l.source_url)+'">المصدر</a>';
     h += '</div>';
+    if(l.phone){
+      h += '<details class="wamsg"><summary>الرسالة اللي هتتبعت — نسخة '+(variantOf(l)+1)+' من 5</summary><p>'+esc(msgFor(l))+'</p></details>';
+    }
     h += '<p class="why">'+esc(l.reason||'')+'</p>';
     h += '<div class="fields">';
     h += '<div class="f"><label>الحالة</label><select data-f="status">'+stOpts+'</select></div>';
