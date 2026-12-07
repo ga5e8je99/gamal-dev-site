@@ -38,7 +38,9 @@
   .score{font-size:11.5px;background:var(--soft);color:#0b5c43;border-radius:999px;padding:2px 8px;font-weight:700;flex:none}
   .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
   .tag{font-size:12px;background:#f1f4f9;color:var(--ink2);border-radius:7px;padding:2px 8px}
+  .btn.more{width:100%;justify-content:center;margin:6px 0 0;padding:12px;background:#fff;border-style:dashed}
   .tag.nophone{background:#fdecea;color:#b4451f;font-weight:700}
+  .tag.flag{background:#eef2ff;color:#33418a;font-weight:700}
   .wamsg{margin:0 0 10px;font-size:13px}
   .wamsg summary{cursor:pointer;color:var(--brand);font-weight:700}
   .wamsg p{margin:6px 0 0;background:#f7faf8;border:1px dashed #cfe3d8;border-radius:9px;padding:8px 10px;color:var(--ink2);line-height:1.75}
@@ -72,6 +74,7 @@
     </div>
     <div class="filters">
       <input type="search" id="q" placeholder="دوّر بالاسم أو الموبايل…">
+      <select id="country"><option value="">كل الدول</option></select>
       <select id="city"><option value="">كل المدن</option></select>
       <select id="cat"><option value="">كل الأنشطة</option></select>
     </div>
@@ -112,6 +115,15 @@
 
   function msgFor(l){ return VARIANTS[variantOf(l)](l.name||'', l.category||'نشاط'); }
 
+  function telHref(p){
+    var d = String(p||'').replace(/\D/g,'');
+    return 'tel:' + (d.charAt(0)==='0' ? '+2'+d : '+'+d);
+  }
+  function showPhone(p){
+    var d = String(p||'').replace(/\D/g,'');
+    return d.charAt(0)==='0' ? d : '+'+d;
+  }
+
   function waLink(l){
     var d = String(l.phone||'').replace(/\D/g,'');
     if(d.charAt(0)==='0') d = '2'+d;
@@ -126,22 +138,21 @@
   }
 
   function load(){
-    var url = SB + '/rest/v1/leads?select=id,name,category,area,phone,socials,reason,status,notes,follow_up,source_url,score,created_at&order=score.desc&limit=1000';
-    fetch(url, { headers: headers() }).then(function(r){
-      if(!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function(rows){
-      leads = rows;
-      render();
-    }).catch(function(err){
-      // fall back to the static snapshot so the board is still readable
-      fetch('leads.json').then(function(r){ return r.json(); }).then(function(rows){
-        leads = rows; readOnly = true;
-        el('banner').innerHTML = '<div class="banner">اللوحة شغالة للقراءة بس دلوقتي: مش قادرة توصل لقاعدة البيانات ('+esc(err.message)+'). التعديلات مش هتتحفظ.</div>';
+    var base = SB + '/rest/v1/leads?select=id,name,category,area,country,phone,socials,reason,status,notes,follow_up,source_url,score,created_at&order=score.desc&limit=1000';
+    var all = [];
+    function page(offset){
+      return fetch(base + '&offset=' + offset, { headers: headers() }).then(function(r){
+        if(!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function(rows){
+        all = all.concat(rows);
+        if(rows.length === 1000) return page(offset + 1000);
+        leads = all;
         render();
-      }).catch(function(){
-        el('banner').innerHTML = '<div class="banner">مش قادر أحمّل الليدز ('+esc(err.message)+').</div>';
       });
+    }
+    page(0).catch(function(err){
+      el('banner').innerHTML = '<div class="banner">مش قادر أحمّل الليدز ('+esc(err.message)+'). جرّب تحديث الصفحة.</div>';
     });
   }
 
@@ -152,10 +163,11 @@
   }
 
   function fillSelects(){
-    var c = el('city'), k = el('cat');
+    var c = el('city'), k = el('cat'), g = el('country');
     if(c.options.length <= 1){
       unique('area').forEach(function(v){ c.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>'); });
       unique('category').forEach(function(v){ k.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>'); });
+      unique('country').forEach(function(v){ g.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>'); });
     }
     var chips = '<button class="chip'+(statusFilter===''?' on':'')+'" data-s="">الكل</button>';
     STATUSES.forEach(function(s){
@@ -164,7 +176,7 @@
     });
     el('chips').innerHTML = chips;
     Array.prototype.forEach.call(el('chips').querySelectorAll('.chip'), function(b){
-      b.onclick = function(){ statusFilter = b.getAttribute('data-s'); fillSelects(); render(); };
+      b.onclick = function(){ statusFilter = b.getAttribute('data-s'); shown = PAGE; fillSelects(); render(); };
     });
   }
 
@@ -180,13 +192,14 @@
 
   function filtered(){
     var q = (el('q').value||'').trim().toLowerCase();
-    var city = el('city').value, cat = el('cat').value;
+    var city = el('city').value, cat = el('cat').value, country = el('country').value;
     return leads.filter(function(l){
       if(statusFilter && l.status !== statusFilter) return false;
+      if(country && (l.country||'') !== country) return false;
       if(city && l.area !== city) return false;
       if(cat && l.category !== cat) return false;
       if(q){
-        var hay = (l.name+' '+l.phone+' '+l.category+' '+l.area+' '+l.notes).toLowerCase();
+        var hay = (l.name+' '+l.phone+' '+l.category+' '+l.area+' '+(l.country||'')+' '+l.notes).toLowerCase();
         if(hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -198,10 +211,10 @@
     var stOpts = STATUSES.map(function(s){ return '<option value="'+esc(s)+'"'+(l.status===s?' selected':'')+'>'+esc(s)+'</option>'; }).join('');
     var h = '<div class="card" data-id="'+esc(l.id)+'">';
     h += '<h3><span>'+esc(l.name)+'</span>'+(l.score?'<span class="score">'+esc(l.score)+'</span>':'')+'</h3>';
-    h += '<div class="tags"><span class="tag">'+esc(l.category||'')+'</span><span class="tag">'+esc(l.area||'')+'</span>'+(l.follow_up?'<span class="tag">متابعة: '+esc(l.follow_up)+'</span>':'')+'</div>';
+    h += '<div class="tags"><span class="tag">'+esc(l.category||'')+'</span><span class="tag">'+esc(l.area||'')+'</span>'+(l.country&&l.country!=='مصر'?'<span class="tag flag">'+esc(l.country)+'</span>':'')+(l.follow_up?'<span class="tag">متابعة: '+esc(l.follow_up)+'</span>':'')+'</div>';
     h += '<div class="actions">';
     if(l.phone){
-      h += '<a class="btn" href="tel:'+esc(l.phone)+'">📞 '+esc(l.phone)+'</a>';
+      h += '<a class="btn" href="'+telHref(l.phone)+'">📞 '+esc(showPhone(l.phone))+'</a>';
       h += '<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(l)+'">واتساب</a>';
     } else {
       h += '<span class="tag nophone">مفيش رقم مسجل — التواصل من السوشيال</span>';
@@ -221,11 +234,18 @@
     return h;
   }
 
+  var PAGE = 40, shown = PAGE;
+
   function render(){
     stats(); fillSelects();
     var rows = filtered();
-    el('count').textContent = rows.length + ' ليد من ' + leads.length + (readOnly?' (قراءة فقط)':'');
-    el('list').innerHTML = rows.length ? rows.map(card).join('') : '<div class="empty">مفيش ليدز مطابقة للفلتر ده.</div>';
+    var slice = rows.slice(0, shown);
+    el('count').textContent = rows.length + ' ليد من ' + leads.length + ' — بيظهر ' + slice.length + (readOnly?' (قراءة فقط)':'');
+    el('list').innerHTML = rows.length ? slice.map(card).join('') : '<div class="empty">مفيش ليدز مطابقة للفلتر ده.</div>';
+    if(rows.length > slice.length){
+      el('list').insertAdjacentHTML('beforeend','<button class="btn more" id="more">عرض '+Math.min(PAGE, rows.length-slice.length)+' كمان</button>');
+      el('more').onclick = function(){ shown += PAGE; render(); };
+    }
     Array.prototype.forEach.call(el('list').querySelectorAll('.card'), function(c){
       var id = c.getAttribute('data-id');
       Array.prototype.forEach.call(c.querySelectorAll('[data-f]'), function(input){
@@ -253,9 +273,10 @@
     });
   }
 
-  el('q').addEventListener('input', render);
-  el('city').addEventListener('change', render);
-  el('cat').addEventListener('change', render);
+  el('q').addEventListener('input', function(){ shown = PAGE; render(); });
+  el('city').addEventListener('change', function(){ shown = PAGE; render(); });
+  el('cat').addEventListener('change', function(){ shown = PAGE; render(); });
+  el('country').addEventListener('change', function(){ shown = PAGE; render(); });
   load();
 </script>
 </body>
