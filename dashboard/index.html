@@ -50,6 +50,8 @@
   .stat.dm.full{background:#fdecea;color:#b4451f}
   .chip.view{background:#fdf1f6;border-color:#f0c3d8;color:#a3175c;font-weight:700}
   .chip.view.on{background:#a3175c;border-color:#a3175c;color:#fff}
+  .igmsg p{white-space:normal;line-height:1.7}
+  .btn.copy{margin:8px 0 0;padding:8px 14px;font-size:13px}
   .tag.flag{background:#eef2ff;color:#33418a;font-weight:700}
   .wamsg{margin:0 0 10px;font-size:13px}
   .wamsg summary{cursor:pointer;color:var(--brand);font-weight:700}
@@ -163,6 +165,33 @@
     var d = new Date(ts), n = new Date();
     return d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate();
   }
+
+  // Approved DM openers (text-only, no link). Egyptian Arabic inside Egypt, English outside.
+  var DM_AR = 'أهلًا {name}، أنا جمال أحمد، software engineer في مصر.\nلقيت {cat} بتاعكم على الخريطة وملقتش ليكم موقع، فقولت أراسلكم هنا.\nلو عملتلكم صفحة واحدة فيها الخدمات والمواعيد وطريقة التواصل، ده هيفرق معاكم ولا مش أولوية دلوقتي؟';
+  var DM_EN = "Hi, I'm Gamal Ahmed, a software engineer based in Egypt.\nI came across {name} while looking at {cat} in {city} and couldn't find a website for you, so I thought I'd ask here.\nIf you had one page with your services, opening hours and a way to reach you, would that be useful, or not a priority right now?";
+  var CAT_EN = {
+    'تأجير سيارات':'car rentals','جزارة':'butcher shops','زهور':'flower shops','سوبر ماركت':'supermarkets','شركة':'companies',
+    'صالون تجميل':'beauty salons','عطور':'perfume shops','عيادة':'clinics','عيادة بيطرية':'vet clinics','فندق':'hotels',
+    'قطع غيار':'car parts shops','كافيه':'cafés','كتب':'bookshops','كمبيوتر':'computer shops','كوافير':'hair salons',
+    'مجوهرات':'jewellery shops','محل ملابس':'clothing shops','محمول':'mobile phone shops','مخبز':'bakeries',
+    'مركز رياضي':'gyms','مستحضرات تجميل':'cosmetics shops','مستلزمات حيوانات':'pet supply shops','مطابخ':'kitchen showrooms',
+    'مطعم':'restaurants','معرض أثاث':'furniture showrooms','معرض سيارات':'car showrooms','مغسلة':'laundry services',
+    'مكتب توظيف':'recruitment agencies','مكتب محامي':'law offices','ورشة سيارات':'auto repair shops'
+  };
+  var CITY_EN = {
+    'أبوظبي':'Abu Dhabi','الدمام':'Dammam','الدوحة':'Doha','الرفاع':'Riffa','الرياض':'Riyadh','الشارقة':'Sharjah',
+    'الطائف':'Taif','العين':'Al Ain','الفجيرة':'Fujairah','جدة':'Jeddah','دبي':'Dubai','صلالة':'Salalah',
+    'عجمان':'Ajman','عمّان':'Amman','مدينة الكويت':'Kuwait City','مدينة حمد':'Hamad Town'
+  };
+  function dmText(l){
+    if((l.country||'مصر') === 'مصر'){
+      return DM_AR.replace('{name}', l.name||'').replace('{cat}', l.category||'');
+    }
+    var cat = CAT_EN[l.category] || (l.category||'');
+    var city = CITY_EN[l.area] || (l.area||'');
+    return DM_EN.replace('{name}', l.name||'').replace('{cat}', cat).replace('{city}', city);
+  }
+  function dmLang(l){ return (l.country||'مصر') === 'مصر' ? 'عربي' : 'إنجليزي'; }
   function weekAgo(){ return Date.now() - 7*24*3600*1000; }
 
   function headers(extra){
@@ -266,8 +295,9 @@
       if(IG_READY){
         h += '<a class="btn ig" target="_blank" rel="noopener" href="'+igLink(l)+'">إنستجرام DM</a>';
       } else {
-        h += '<span class="btn ig off" title="النص مستني موافقة جمال، والزرار يتفتح لما يتوافق عليه">إنستجرام — مستني موافقة النص</span>';
+        h += '<span class="btn ig off" title="النص جاهز ومستني موافقة جمال على الإرسال">إنستجرام — مستني الموافقة</span>';
       }
+      h += '<details class="wamsg igmsg"><summary>نص رسالة إنستجرام — '+dmLang(l)+'</summary><p>'+esc(dmText(l)).replace(/\n/g,'<br>')+'</p><button class="btn copy" type="button" data-copy="1">انسخ النص</button></details>';
     }
     socials.forEach(function(s,i){ h += '<a class="btn" target="_blank" rel="noopener" href="'+esc(s)+'">سوشيال '+(i+1)+'</a>'; });
     if(l.source_url) h += '<a class="btn src" target="_blank" rel="noopener" href="'+esc(l.source_url)+'">المصدر</a>';
@@ -333,6 +363,17 @@
   }
 
   el('q').addEventListener('input', function(){ shown = PAGE; render(); });
+  el('list').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-copy]') : null;
+    if(!b) return;
+    var p = b.parentNode.querySelector('p');
+    var t = p ? p.innerText : '';
+    if(!t || !navigator.clipboard){ b.textContent = 'اختار النص وانسخه'; return; }
+    navigator.clipboard.writeText(t).then(function(){
+      b.textContent = 'اتنسخ';
+      setTimeout(function(){ b.textContent = 'انسخ النص'; }, 1400);
+    }).catch(function(){ b.textContent = 'اختار النص وانسخه'; });
+  });
   el('city').addEventListener('change', function(){ shown = PAGE; render(); });
   el('cat').addEventListener('change', function(){ shown = PAGE; render(); });
   el('country').addEventListener('change', function(){ shown = PAGE; render(); });
