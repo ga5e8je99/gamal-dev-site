@@ -167,16 +167,16 @@
   }
 
   // Approved DM openers (text-only, no link). Egyptian Arabic inside Egypt, English outside.
-  var DM_AR = 'أهلًا {name}، أنا جمال أحمد، software engineer في مصر.\nلقيت {cat} بتاعكم على الخريطة وملقتش ليكم موقع، فقولت أراسلكم هنا.\nلو عملتلكم صفحة واحدة فيها الخدمات والمواعيد وطريقة التواصل، ده هيفرق معاكم ولا مش أولوية دلوقتي؟';
-  var DM_EN = "Hi, I'm Gamal Ahmed, a software engineer based in Egypt.\nI came across {name} while looking at {cat} in {city} and couldn't find a website for you, so I thought I'd ask here.\nIf you had one page with your services, opening hours and a way to reach you, would that be useful, or not a priority right now?";
+  var DM_AR = 'أهلًا، أنا جمال أحمد، software engineer في مصر.\nلقيت {cat} بتاعكم على الخريطة وملقتش ليكم موقع، فقولت أراسلكم هنا.\nلو عملتلكم صفحة واحدة فيها الخدمات والمواعيد وطريقة التواصل، ده هيفرق معاكم ولا مش أولوية دلوقتي؟';
+  var DM_EN = "Hi, I'm Gamal Ahmed, a software engineer based in Egypt.\nI came across your {cat} in {city} and couldn't find a website for you, so I thought I'd ask here.\nIf you had one page with your services, opening hours and a way to reach you, would that be useful, or not a priority right now?";
   var CAT_EN = {
-    'تأجير سيارات':'car rentals','جزارة':'butcher shops','زهور':'flower shops','سوبر ماركت':'supermarkets','شركة':'companies',
-    'صالون تجميل':'beauty salons','عطور':'perfume shops','عيادة':'clinics','عيادة بيطرية':'vet clinics','فندق':'hotels',
-    'قطع غيار':'car parts shops','كافيه':'cafés','كتب':'bookshops','كمبيوتر':'computer shops','كوافير':'hair salons',
-    'مجوهرات':'jewellery shops','محل ملابس':'clothing shops','محمول':'mobile phone shops','مخبز':'bakeries',
-    'مركز رياضي':'gyms','مستحضرات تجميل':'cosmetics shops','مستلزمات حيوانات':'pet supply shops','مطابخ':'kitchen showrooms',
-    'مطعم':'restaurants','معرض أثاث':'furniture showrooms','معرض سيارات':'car showrooms','مغسلة':'laundry services',
-    'مكتب توظيف':'recruitment agencies','مكتب محامي':'law offices','ورشة سيارات':'auto repair shops'
+    'تأجير سيارات':'car rental','جزارة':'butcher shop','زهور':'flower shop','سوبر ماركت':'supermarket','شركة':'company',
+    'صالون تجميل':'beauty salon','عطور':'perfume shop','عيادة':'clinic','عيادة بيطرية':'vet clinic','فندق':'hotel',
+    'قطع غيار':'car parts shop','كافيه':'café','كتب':'bookshop','كمبيوتر':'computer shop','كوافير':'hair salon',
+    'مجوهرات':'jewellery shop','محل ملابس':'clothing shop','محمول':'mobile phone shop','مخبز':'bakery',
+    'مركز رياضي':'gym','مستحضرات تجميل':'cosmetics shop','مستلزمات حيوانات':'pet supply shop','مطابخ':'kitchen showroom',
+    'مطعم':'restaurant','معرض أثاث':'furniture showroom','معرض سيارات':'car showroom','مغسلة':'laundry',
+    'مكتب توظيف':'recruitment agency','مكتب محامي':'law office','ورشة سيارات':'auto repair shop'
   };
   var CITY_EN = {
     'أبوظبي':'Abu Dhabi','الدمام':'Dammam','الدوحة':'Doha','الرفاع':'Riffa','الرياض':'Riyadh','الشارقة':'Sharjah',
@@ -185,11 +185,11 @@
   };
   function dmText(l){
     if((l.country||'مصر') === 'مصر'){
-      return DM_AR.replace('{name}', l.name||'').replace('{cat}', l.category||'');
+      return DM_AR.replace('{cat}', l.category||'');
     }
     var cat = CAT_EN[l.category] || (l.category||'');
     var city = CITY_EN[l.area] || (l.area||'');
-    return DM_EN.replace('{name}', l.name||'').replace('{cat}', cat).replace('{city}', city);
+    return DM_EN.replace('{cat}', cat).replace('{city}', city);
   }
   function dmLang(l){ return (l.country||'مصر') === 'مصر' ? 'عربي' : 'إنجليزي'; }
   function weekAgo(){ return Date.now() - 7*24*3600*1000; }
