@@ -51,6 +51,7 @@
   .chip.view{background:#fdf1f6;border-color:#f0c3d8;color:#a3175c;font-weight:700}
   .chip.view.on{background:#a3175c;border-color:#a3175c;color:#fff}
   .igmsg p{white-space:normal;line-height:1.7}
+  .igmsg p.en{text-align:left}
   .btn.copy{margin:8px 0 0;padding:8px 14px;font-size:13px}
   .tag.flag{background:#eef2ff;color:#33418a;font-weight:700}
   .wamsg{margin:0 0 10px;font-size:13px}
@@ -297,7 +298,8 @@
       } else {
         h += '<span class="btn ig off" title="النص جاهز ومستني موافقة جمال على الإرسال">إنستجرام — مستني الموافقة</span>';
       }
-      h += '<details class="wamsg igmsg"><summary>نص رسالة إنستجرام — '+dmLang(l)+'</summary><p>'+esc(dmText(l)).replace(/\n/g,'<br>')+'</p><button class="btn copy" type="button" data-copy="1">انسخ النص</button></details>';
+      var lg = dmLang(l);
+      h += '<details class="wamsg igmsg"><summary>نص رسالة إنستجرام — '+lg+'</summary><p'+(lg==='عربي'?'':' class="en" dir="ltr"')+'>'+esc(dmText(l)).replace(/\n/g,'<br>')+'</p><button class="btn copy" type="button" data-copy="1">انسخ النص</button></details>';
     }
     socials.forEach(function(s,i){ h += '<a class="btn" target="_blank" rel="noopener" href="'+esc(s)+'">سوشيال '+(i+1)+'</a>'; });
     if(l.source_url) h += '<a class="btn src" target="_blank" rel="noopener" href="'+esc(l.source_url)+'">المصدر</a>';
