@@ -219,6 +219,10 @@
   function gate(on){
     el('login').style.display = on ? 'flex' : 'none';
     document.querySelector('main').style.display = on ? 'none' : 'block';
+    [document.querySelector('.filters'), document.querySelector('.chips'), el('stats'), el('signout')].forEach(function(n){
+      if(n) n.style.display = on ? 'none' : '';
+    });
+    if(on){ var p = el('li-pass'); if(p) p.value = ''; }
   }
 
   async function signIn(email, pass){
