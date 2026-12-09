@@ -83,7 +83,10 @@
   <div class="wrap">
     <div class="top">
       <div class="brand"><span class="mark">ج</span> لوحة الليدز</div>
-      <div class="stats" id="stats"></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="stats" id="stats"></div>
+        <button class="chip" id="signout" type="button" title="خروج من اللوحة">خروج</button>
+      </div>
     </div>
     <div class="filters">
       <input type="search" id="q" placeholder="دوّر بالاسم أو الموبايل…">
@@ -97,6 +100,17 @@
   </div>
 </header>
 
+<div id="login" style="display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px">
+  <form id="login-form" style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:360px">
+    <h2 style="margin:0 0 4px;font-size:19px">لوحة الليدز</h2>
+    <p style="margin:0 0 16px;color:var(--muted);font-size:13.5px">ادخل بإيميلك وكلمة السر.</p>
+    <div class="f" style="margin-bottom:10px"><label>الإيميل</label><input id="li-email" type="email" autocomplete="username" required></div>
+    <div class="f" style="margin-bottom:14px"><label>كلمة السر</label><input id="li-pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit" style="width:100%;justify-content:center;background:var(--brand);border-color:var(--brand);color:#fff;padding:11px">دخول</button>
+    <p id="li-msg" style="color:var(--warn);font-size:13px;margin:10px 0 0"></p>
+  </form>
+</div>
+
 <main class="wrap">
   <div id="banner"></div>
   <p class="count" id="count"></p>
@@ -107,6 +121,7 @@
 <script>
   var SB = "https://dyyevyrferxakxckasvk.supabase.co";
   var KEY = "sb_publishable_nQwXOzumI_cbSUWreZvZ1g_yaPCGiqX";
+  var TOKEN = localStorage.getItem("sb_at") || "";
   var STATUSES = ["جديد","اتكلمت","مهتم","عرض سعر","اتفاق","رفض"];
   var leads = [], readOnly = false, statusFilter = "", outsideOnly = false;
 
@@ -196,12 +211,37 @@
   function weekAgo(){ return Date.now() - 7*24*3600*1000; }
 
   function headers(extra){
-    var h = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+    var h = { 'apikey': KEY, 'Authorization': 'Bearer ' + (TOKEN || KEY), 'Content-Type': 'application/json' };
     if(extra) for(var k in extra) h[k]=extra[k];
     return h;
   }
 
+  function gate(on){
+    el('login').style.display = on ? 'flex' : 'none';
+    document.querySelector('main').style.display = on ? 'none' : 'block';
+    [document.querySelector('.filters'), document.querySelector('.chips'), el('stats'), el('signout')].forEach(function(n){
+      if(n) n.style.display = on ? 'none' : '';
+    });
+    if(on){ var p = el('li-pass'); if(p) p.value = ''; }
+  }
+
+  async function signIn(email, pass){
+    var r = await fetch(SB + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    });
+    var j = await r.json();
+    if(!r.ok) throw new Error(j.error_description || j.msg || ('http ' + r.status));
+    TOKEN = j.access_token;
+    localStorage.setItem('sb_at', TOKEN);
+    return true;
+  }
+
+  function signOut(){ TOKEN = ''; localStorage.removeItem('sb_at'); leads = []; gate(true); }
+
   function load(){
+    if(!TOKEN){ gate(true); return; }
     var base = SB + '/rest/v1/leads?select=id,name,category,area,country,phone,socials,reason,status,notes,follow_up,source_url,score,created_at,ig_handle,outreach_state,outreach_at&order=score.desc,id.asc&limit=1000';
     var all = [];
     function page(offset){
@@ -386,6 +426,14 @@
     if(outsideOnly) el('chan').value = 'instagram';
     shown = PAGE; render();
   };
+  el('login-form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var msg = el('li-msg'); msg.textContent = '';
+    signIn(el('li-email').value.trim(), el('li-pass').value).then(function(){
+      gate(false); load();
+    }).catch(function(e){ msg.textContent = 'الدخول مافيش: ' + e.message; });
+  });
+  el('signout').addEventListener('click', function(){ signOut(); });
   load();
 </script>
 </body>
