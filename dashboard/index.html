@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الليدز — جمال أحمد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1526; --ink2:#39445c; --muted:#6b768d; --line:#e5e9f0;
+    --bg:#f6f8fb; --card:#fff; --brand:#0f6b4f; --brand2:#128a63; --soft:#e8f5ef;
+    --warn:#b4451f; --ok:#128a63;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;font-size:15px;line-height:1.6}
+  a{color:var(--brand);text-decoration:none}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800}
+  .mark{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:13px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+  .stat{background:var(--soft);color:#0b5c43;border-radius:999px;padding:4px 11px;font-weight:700}
+  .stat b{font-size:14px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 10px}
+  input,select,textarea,button{font-family:inherit;font-size:14px;color:var(--ink)}
+  input[type=search],select{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+  input[type=search]{flex:1 1 160px}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+  .chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  main{padding:14px 0 60px}
+  .count{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:11px}
+  .card h3{margin:0;font-size:16.5px;font-weight:800;display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .score{font-size:11.5px;background:var(--soft);color:#0b5c43;border-radius:999px;padding:2px 8px;font-weight:700;flex:none}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+  .tag{font-size:12px;background:#f1f4f9;color:var(--ink2);border-radius:7px;padding:2px 8px}
+  .btn.more{width:100%;justify-content:center;margin:6px 0 0;padding:12px;background:#fff;border-style:dashed}
+  .tag.nophone{background:#fdecea;color:#b4451f;font-weight:700}
+  .tag.igbadge{background:#fdf1f6;color:#a3175c;font-weight:700}
+  .tag.ch.wa{background:#e8f5ef;color:#0b5c43}
+  .tag.ch.ig{background:#fdf1f6;color:#a3175c}
+  .tag.ch.both{background:#eef2ff;color:#33418a}
+  .btn.ig{background:#fdf1f6;border-color:#f0c3d8;color:#a3175c}
+  .btn.ig.off{opacity:.6;cursor:not-allowed}
+  .stat.dm{background:#fdf1f6;color:#a3175c}
+  .stat.dm.full{background:#fdecea;color:#b4451f}
+  .chip.view{background:#fdf1f6;border-color:#f0c3d8;color:#a3175c;font-weight:700}
+  .chip.view.on{background:#a3175c;border-color:#a3175c;color:#fff}
+  .igmsg p{white-space:normal;line-height:1.7}
+  .igmsg p.en{text-align:left}
+  .btn.copy{margin:8px 0 0;padding:8px 14px;font-size:13px}
+  .tag.flag{background:#eef2ff;color:#33418a;font-weight:700}
+  .wamsg{margin:0 0 10px;font-size:13px}
+  .wamsg summary{cursor:pointer;color:var(--brand);font-weight:700}
+  .wamsg p{margin:6px 0 0;background:#f7faf8;border:1px dashed #cfe3d8;border-radius:9px;padding:8px 10px;color:var(--ink2);line-height:1.75}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:13.5px;font-weight:700;background:#fff;color:var(--ink)}
+  .btn.wa{background:#1faa53;border-color:#1faa53;color:#fff}
+  .btn.src{color:var(--muted);font-weight:600}
+  .why{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .fields{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:720px){.fields{grid-template-columns:170px 170px 1fr}}
+  .f{display:flex;flex-direction:column;gap:4px}
+  .f label{font-size:12px;color:var(--muted);font-weight:700}
+  .f select,.f input,.f textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;width:100%}
+  .f textarea{min-height:44px;resize:vertical}
+  .st-جديد{border-color:#c9d7ea;background:#eef4fd}
+  .saved{font-size:12px;color:var(--ok);font-weight:700;margin-inline-start:6px;opacity:0;transition:.2s}
+  .saved.on{opacity:1}
+  .banner{background:#fff4e5;border:1px solid #f3d9b5;color:#8a5a12;border-radius:10px;padding:9px 12px;font-size:13.5px;margin:10px 0}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+  .toast{position:fixed;inset-inline:0;bottom:16px;display:flex;justify-content:center;pointer-events:none;z-index:50}
+  .toast span{background:#0d1526;color:#fff;border-radius:10px;padding:9px 16px;font-size:13.5px;opacity:0;transition:.25s}
+  .toast.on span{opacity:.95}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="mark">ج</span> لوحة الليدز</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="stats" id="stats"></div>
+        <button class="chip" id="signout" type="button" title="خروج من اللوحة">خروج</button>
+      </div>
+    </div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="دوّر بالاسم أو الموبايل…">
+      <select id="country"><option value="">كل الدول</option></select>
+      <select id="chan"><option value="">كل القنوات</option><option value="whatsapp">واتساب</option><option value="instagram">إنستجرام</option></select>
+      <button class="chip view" id="igout" type="button">إنستجرام برّه مصر</button>
+      <select id="city"><option value="">كل المدن</option></select>
+      <select id="cat"><option value="">كل الأنشطة</option></select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<div id="login" style="display:none;min-height:70vh;align-items:center;justify-content:center;padding:20px">
+  <form id="login-form" style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;width:100%;max-width:360px">
+    <h2 style="margin:0 0 4px;font-size:19px">لوحة الليدز</h2>
+    <p style="margin:0 0 16px;color:var(--muted);font-size:13.5px">ادخل بإيميلك وكلمة السر.</p>
+    <div class="f" style="margin-bottom:10px"><label>الإيميل</label><input id="li-email" type="email" autocomplete="username" required></div>
+    <div class="f" style="margin-bottom:14px"><label>كلمة السر</label><input id="li-pass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit" style="width:100%;justify-content:center;background:var(--brand);border-color:var(--brand);color:#fff;padding:11px">دخول</button>
+    <p id="li-msg" style="color:var(--warn);font-size:13px;margin:10px 0 0"></p>
+  </form>
+</div>
+
+<main class="wrap">
+  <div id="banner"></div>
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+</main>
+<div class="toast" id="toast"><span>تم الحفظ</span></div>
+
+<script>
+  var SB = "https://dyyevyrferxakxckasvk.supabase.co";
+  var KEY = "sb_publishable_nQwXOzumI_cbSUWreZvZ1g_yaPCGiqX";
+  var TOKEN = localStorage.getItem("sb_at") || "";
+  var STATUSES = ["جديد","اتكلمت","مهتم","عرض سعر","اتفاق","رفض"];
+  var leads = [], readOnly = false, statusFilter = "", outsideOnly = false;
+
+  var el = function(id){ return document.getElementById(id); };
+  function toast(){ var t=el('toast'); t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); }, 1400); }
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var VARIANTS = [
+    function(n,c){ return 'أهلًا '+n+'، أنا جمال، ديفيلوبر فول-ستاك. شفت '+c+' '+n+' على الخريطة ومفيش ليكم موقع، فقولت أسأل: لو بقى عندكم موقع صغير يعرض الفرع والمنيو والتواصل، ده هيفرق معاكم؟'; },
+    function(n,c){ return 'مساء الخير '+n+'، معاك جمال أحمد، ببني مواقع وأنظمة للشركات. '+c+' زي '+n+' غالبًا بيسألوه على الأسعار والمواعيد على واتساب، فهل فكرتوا في صفحة واحدة تجمع ده بدل الرد اليدوي؟'; },
+    function(n,c){ return 'أهلًا '+n+'، أنا جمال، بشتغل مواقع وأنظمة إدارة. كنت بدوّر على '+c+' في المنطقة ولفت نظري '+n+'. لو فيه نظام بسيط يحجز ويحسب ويحفظ بيانات العملاء، تحب نشوف مع بعض إيه الأنسب ليكم؟'; },
+    function(n,c){ return 'سلام '+n+'، جمال معاك، ديفيلوبر. بشتغل مع '+c+' على مواقع بسيطة وسريعة. '+n+' بتشتغل إزاي دلوقتي: واتساب ولا تليفون؟ وهل الموقع هيساعدكم توصلوا لناس أكتر؟'; },
+    function(n,c){ return 'أهلًا '+n+'، أنا جمال أحمد، ببني مواقع ومتاجر وأنظمة للشركات في مصر والخليج. '+n+' ظهر قدامي وأنا بدوّر على '+c+' في المنطقة. لو حابب أقولك في دقيقتين إيه اللي ممكن يتعمل، من غير أي التزام؟'; }
+  ];
+
+  function variantOf(l){
+    var s = String(l.id||'') + '|' + String(l.phone||'') + '|' + String(l.name||'');
+    var h = 0;
+    for(var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) >>> 0; }
+    return h % VARIANTS.length;
+  }
+
+  function msgFor(l){ return VARIANTS[variantOf(l)](l.name||'', l.category||'نشاط'); }
+
+  function telHref(p){
+    var d = String(p||'').replace(/\D/g,'');
+    return 'tel:' + (d.charAt(0)==='0' ? '+2'+d : '+'+d);
+  }
+  function showPhone(p){
+    var d = String(p||'').replace(/\D/g,'');
+    return d.charAt(0)==='0' ? d : '+'+d;
+  }
+
+  function waLink(l){
+    var d = String(l.phone||'').replace(/\D/g,'');
+    if(d.charAt(0)==='0') d = '2'+d;
+    return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msgFor(l));
+  }
+
+  // Instagram channel. The handle is read from the socials text we already store,
+  // so the board works even before the ig_handle column is filled.
+  var IG_READY = true;                  // approved DM text is in place; the button opens the DM thread, it never sends
+  var DM_CAP = 20;
+  var OUTREACH = ["لسه","اتبعت","رد","متابعة"];
+
+  function igHandle(l){
+    if(l.ig_handle) return String(l.ig_handle).replace(/^@/,'');
+    var m = String(l.socials||'').match(/instagram\.com\/([A-Za-z0-9_.]+)/i);
+    return m ? m[1].replace(/\.+$/,'') : '';
+  }
+  function igLink(l){ var h = igHandle(l); return h ? ('https://ig.me/m/' + h) : ''; }
+  function channelOf(l){
+    var p = !!l.phone, i = !!igHandle(l);
+    return (p && i) ? 'both' : p ? 'whatsapp' : i ? 'instagram' : '';
+  }
+  function isToday(ts){
+    if(!ts) return false;
+    var d = new Date(ts), n = new Date();
+    return d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate();
+  }
+
+  // Approved DM openers (text-only, no link). Egyptian Arabic inside Egypt, English outside.
+  var DM_AR = 'أهلًا، أنا جمال أحمد، software engineer في مصر.\nلقيت {cat} بتاعكم على الخريطة وملقتش ليكم موقع، فقولت أراسلكم هنا.\nلو عملتلكم صفحة واحدة فيها الخدمات والمواعيد وطريقة التواصل، ده هيفرق معاكم ولا مش أولوية دلوقتي؟';
+  var DM_EN = "Hi, I'm Gamal Ahmed, a software engineer based in Egypt.\nI came across your {cat} in {city} and couldn't find a website for you, so I thought I'd ask here.\nIf you had one page with your services, opening hours and a way to reach you, would that be useful, or not a priority right now?";
+  var CAT_EN = {
+    'تأجير سيارات':'car rental','جزارة':'butcher shop','زهور':'flower shop','سوبر ماركت':'supermarket','شركة':'company',
+    'صالون تجميل':'beauty salon','عطور':'perfume shop','عيادة':'clinic','عيادة بيطرية':'vet clinic','فندق':'hotel',
+    'قطع غيار':'car parts shop','كافيه':'café','كتب':'bookshop','كمبيوتر':'computer shop','كوافير':'hair salon',
+    'مجوهرات':'jewellery shop','محل ملابس':'clothing shop','محمول':'mobile phone shop','مخبز':'bakery',
+    'مركز رياضي':'gym','مستحضرات تجميل':'cosmetics shop','مستلزمات حيوانات':'pet supply shop','مطابخ':'kitchen showroom',
+    'مطعم':'restaurant','معرض أثاث':'furniture showroom','معرض سيارات':'car showroom','مغسلة':'laundry',
+    'مكتب توظيف':'recruitment agency','مكتب محامي':'law office','ورشة سيارات':'auto repair shop'
+  };
+  var CITY_EN = {
+    'أبوظبي':'Abu Dhabi','الدمام':'Dammam','الدوحة':'Doha','الرفاع':'Riffa','الرياض':'Riyadh','الشارقة':'Sharjah',
+    'الطائف':'Taif','العين':'Al Ain','الفجيرة':'Fujairah','جدة':'Jeddah','دبي':'Dubai','صلالة':'Salalah',
+    'عجمان':'Ajman','عمّان':'Amman','مدينة الكويت':'Kuwait City','مدينة حمد':'Hamad Town'
+  };
+  function dmText(l){
+    if((l.country||'مصر') === 'مصر'){
+      return DM_AR.replace('{cat}', l.category||'');
+    }
+    var cat = CAT_EN[l.category] || (l.category||'');
+    var city = CITY_EN[l.area] || (l.area||'');
+    return DM_EN.replace('{cat}', cat).replace('{city}', city);
+  }
+  function dmLang(l){ return (l.country||'مصر') === 'مصر' ? 'عربي' : 'إنجليزي'; }
+  function weekAgo(){ return Date.now() - 7*24*3600*1000; }
+
+  function headers(extra){
+    var h = { 'apikey': KEY, 'Authorization': 'Bearer ' + (TOKEN || KEY), 'Content-Type': 'application/json' };
+    if(extra) for(var k in extra) h[k]=extra[k];
+    return h;
+  }
+
+  function gate(on){
+    el('login').style.display = on ? 'flex' : 'none';
+    document.querySelector('main').style.display = on ? 'none' : 'block';
+    [document.querySelector('.filters'), document.querySelector('.chips'), el('stats'), el('signout')].forEach(function(n){
+      if(n) n.style.display = on ? 'none' : '';
+    });
+    if(on){ var p = el('li-pass'); if(p) p.value = ''; }
+  }
+
+  async function signIn(email, pass){
+    var r = await fetch(SB + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: pass })
+    });
+    var j = await r.json();
+    if(!r.ok) throw new Error(j.error_description || j.msg || ('http ' + r.status));
+    TOKEN = j.access_token;
+    localStorage.setItem('sb_at', TOKEN);
+    if(j.refresh_token) localStorage.setItem('sb_rt', j.refresh_token);
+    return true;
+  }
+
+  // Keeps him signed in past the one-hour access token instead of dropping him on a blank board.
+  function refreshToken(){
+    var rt = localStorage.getItem('sb_rt');
+    if(!rt) return Promise.reject(new Error('no refresh token'));
+    return fetch(SB + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: rt })
+    }).then(function(r){
+      if(!r.ok) throw new Error('refresh ' + r.status);
+      return r.json();
+    }).then(function(j){
+      TOKEN = j.access_token;
+      localStorage.setItem('sb_at', TOKEN);
+      if(j.refresh_token) localStorage.setItem('sb_rt', j.refresh_token);
+      return true;
+    });
+  }
+
+  function signOutAll(msg){
+    TOKEN = ''; leads = [];
+    localStorage.removeItem('sb_at'); localStorage.removeItem('sb_rt');
+    gate(true);
+    if(msg) el('li-msg').textContent = msg;
+  }
+
+  function signOut(){ signOutAll(''); }
+
+  function load(){
+    if(!TOKEN){ gate(true); return; }
+    var base = SB + '/rest/v1/leads?select=id,name,category,area,country,phone,socials,reason,status,notes,follow_up,source_url,score,created_at,ig_handle,outreach_state,outreach_at&order=score.desc,id.asc&limit=1000';
+    var all = [];
+    function page(offset){
+      return fetch(base + '&offset=' + offset, { headers: headers() }).then(function(r){
+        if(!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function(rows){
+        all = all.concat(rows);
+        if(rows.length === 1000) return page(offset + 1000);
+        leads = all;
+        render();
+      });
+    }
+    function start(){
+      page(0).catch(function(err){
+        if(/http 401/.test(err.message)){
+          all = [];
+          return refreshToken().then(function(){ return page(0); }).catch(function(){
+            signOutAll('انتهت الجلسة، ادخل تاني بنفس الإيميل وكلمة السر.');
+          });
+        }
+        el('banner').innerHTML = '<div class="banner">مش قادر أحمّل الليدز ('+esc(err.message)+'). جرّب تحديث الصفحة.</div>';
+      });
+    }
+    start();
+  }
+
+  function unique(key){
+    var seen={}, out=[];
+    leads.forEach(function(l){ if(l[key] && !seen[l[key]]){ seen[l[key]]=1; out.push(l[key]); } });
+    return out.sort();
+  }
+
+  function fillSelects(){
+    var c = el('city'), k = el('cat'), g = el('country');
+    if(c.options.length <= 1){
+      unique('area').forEach(function(v){ c.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>'); });
+      unique('category').forEach(function(v){ k.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>'); });
+      unique('country').forEach(function(v){ g.insertAdjacentHTML('beforeend','<option value="'+esc(v)+'">'+esc(v)+'</option>'); });
+    }
+    var chips = '<button class="chip'+(statusFilter===''?' on':'')+'" data-s="">الكل</button>';
+    STATUSES.forEach(function(s){
+      var n = leads.filter(function(l){ return l.status===s; }).length;
+      chips += '<button class="chip'+(statusFilter===s?' on':'')+'" data-s="'+esc(s)+'">'+esc(s)+' ('+n+')</button>';
+    });
+    el('chips').innerHTML = chips;
+    Array.prototype.forEach.call(el('chips').querySelectorAll('.chip'), function(b){
+      b.onclick = function(){ statusFilter = b.getAttribute('data-s'); shown = PAGE; fillSelects(); render(); };
+    });
+  }
+
+  function stats(){
+    var total = leads.length;
+    var neu = leads.filter(function(l){ return l.status==='جديد'; }).length;
+    var wk = leads.filter(function(l){ return l.created_at && new Date(l.created_at).getTime() > weekAgo(); }).length;
+    var dm = leads.filter(function(l){ return isToday(l.outreach_at); }).length;
+    el('stats').innerHTML =
+      '<span class="stat">إجمالي <b>'+total+'</b></span>' +
+      '<span class="stat">جديد <b>'+neu+'</b></span>' +
+      '<span class="stat">دخل الأسبوع ده <b>'+wk+'</b></span>' +
+      '<span class="stat dm'+(dm>=DM_CAP?' full':'')+'">DMs النهاردة <b>'+dm+'</b>/'+DM_CAP+'</span>';
+  }
+
+  function filtered(){
+    var q = (el('q').value||'').trim().toLowerCase();
+    var city = el('city').value, cat = el('cat').value, country = el('country').value, chan = el('chan').value;
+    return leads.filter(function(l){
+      if(statusFilter && l.status !== statusFilter) return false;
+      if(outsideOnly && (l.country||'مصر') === 'مصر') return false;
+      if(country && (l.country||'') !== country) return false;
+      if(chan === 'whatsapp' && !l.phone) return false;
+      if(chan === 'instagram' && !igHandle(l)) return false;
+      if(city && l.area !== city) return false;
+      if(cat && l.category !== cat) return false;
+      if(q){
+        var hay = (l.name+' '+l.phone+' '+l.category+' '+l.area+' '+(l.country||'')+' '+l.notes).toLowerCase();
+        if(hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function card(l){
+    var socials = (l.socials||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean).slice(0,2);
+    var igH = igHandle(l), ch = channelOf(l);
+    var chTag = ch === 'both' ? '<span class="tag ch both">واتساب + إنستجرام</span>' : ch === 'instagram' ? '<span class="tag ch ig">إنستجرام</span>' : ch === 'whatsapp' ? '<span class="tag ch wa">واتساب</span>' : '';
+    var stOpts = STATUSES.map(function(s){ return '<option value="'+esc(s)+'"'+(l.status===s?' selected':'')+'>'+esc(s)+'</option>'; }).join('');
+    var h = '<div class="card" data-id="'+esc(l.id)+'">';
+    h += '<h3><span>'+esc(l.name)+'</span>'+(l.score?'<span class="score">'+esc(l.score)+'</span>':'')+'</h3>';
+    h += '<div class="tags"><span class="tag">'+esc(l.category||'')+'</span><span class="tag">'+esc(l.area||'')+'</span>'+(l.country&&l.country!=='مصر'?'<span class="tag flag">'+esc(l.country)+'</span>':'')+chTag+(l.follow_up?'<span class="tag">متابعة: '+esc(l.follow_up)+'</span>':'')+'</div>';
+    h += '<div class="actions">';
+    if(l.phone){
+      h += '<a class="btn" href="'+telHref(l.phone)+'">📞 '+esc(showPhone(l.phone))+'</a>';
+      h += '<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(l)+'">واتساب</a>';
+    } else if(igH){
+      h += '<span class="tag igbadge">مفيش رقم — التواصل إنستجرام</span>';
+    } else {
+      h += '<span class="tag nophone">مفيش رقم مسجل — التواصل من السوشيال</span>';
+    }
+    if(igH){
+      if(IG_READY){
+        h += '<a class="btn ig" target="_blank" rel="noopener" href="'+igLink(l)+'">إنستجرام DM</a>';
+      } else {
+        h += '<span class="btn ig off" title="النص جاهز ومستني موافقة جمال على الإرسال">إنستجرام — مستني الموافقة</span>';
+      }
+      var lg = dmLang(l);
+      h += '<details class="wamsg igmsg"><summary>نص رسالة إنستجرام — '+lg+'</summary><p'+(lg==='عربي'?'':' class="en" dir="ltr"')+'>'+esc(dmText(l)).replace(/\n/g,'<br>')+'</p><button class="btn copy" type="button" data-copy="1">انسخ النص</button></details>';
+    }
+    socials.forEach(function(s,i){ h += '<a class="btn" target="_blank" rel="noopener" href="'+esc(s)+'">سوشيال '+(i+1)+'</a>'; });
+    if(l.source_url) h += '<a class="btn src" target="_blank" rel="noopener" href="'+esc(l.source_url)+'">المصدر</a>';
+    h += '</div>';
+    if(l.phone){
+      h += '<details class="wamsg"><summary>الرسالة اللي هتتبعت — نسخة '+(variantOf(l)+1)+' من 5</summary><p>'+esc(msgFor(l))+'</p></details>';
+    }
+    h += '<p class="why">'+esc(l.reason||'')+'</p>';
+    h += '<div class="fields">';
+    h += '<div class="f"><label>الحالة</label><select data-f="status">'+stOpts+'</select></div>';
+    h += '<div class="f"><label>متابعة يوم</label><input type="date" data-f="follow_up" value="'+esc(l.follow_up||'')+'"></div>';
+    if(igH){
+      var oo = OUTREACH.map(function(s){ return '<option value="'+esc(s)+'"'+(l.outreach_state===s?' selected':'')+'>'+esc(s)+'</option>'; }).join('');
+      h += '<div class="f"><label>حالة رسالة إنستجرام</label><select data-f="outreach_state">'+oo+'</select></div>';
+    }
+    h += '<div class="f"><label>ملاحظات <span class="saved">تم الحفظ</span></label><textarea data-f="notes" placeholder="اتكلمت مع مين، ووعد بإيه…">'+esc(l.notes||'')+'</textarea></div>';
+    h += '</div></div>';
+    return h;
+  }
+
+  var PAGE = 40, shown = PAGE;
+
+  function render(){
+    stats(); fillSelects();
+    var rows = filtered();
+    var slice = rows.slice(0, shown);
+    el('count').textContent = rows.length + ' ليد من ' + leads.length + ' — بيظهر ' + slice.length + (readOnly?' (قراءة فقط)':'');
+    el('list').innerHTML = rows.length ? slice.map(card).join('') : '<div class="empty">مفيش ليدز مطابقة للفلتر ده.</div>';
+    if(rows.length > slice.length){
+      el('list').insertAdjacentHTML('beforeend','<button class="btn more" id="more">عرض '+Math.min(PAGE, rows.length-slice.length)+' كمان</button>');
+      el('more').onclick = function(){ shown += PAGE; render(); };
+    }
+    Array.prototype.forEach.call(el('list').querySelectorAll('.card'), function(c){
+      var id = c.getAttribute('data-id');
+      Array.prototype.forEach.call(c.querySelectorAll('[data-f]'), function(input){
+        var ev = input.tagName === 'SELECT' || input.type === 'date' ? 'change' : 'blur';
+        input.addEventListener(ev, function(){ save(id, input, c); });
+      });
+    });
+  }
+
+  function save(id, input, cardEl){
+    var field = input.getAttribute('data-f');
+    var value = input.value.trim();
+    var lead = leads.filter(function(l){ return String(l.id) === String(id); })[0];
+    if(lead){ lead[field] = value; }
+    if(readOnly){ toast(); return; }
+    var body = {}; body[field] = value === '' ? null : value;
+    if(field === 'outreach_state' && value === 'اتبعت'){
+      var now = new Date().toISOString();
+      body.outreach_at = now;
+      if(lead){ lead.outreach_at = now; }
+    }
+    fetch(SB + '/rest/v1/leads?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH', headers: headers({ 'Prefer': 'return=minimal' }), body: JSON.stringify(body)
+    }).then(function(r){
+      if(!r.ok) throw new Error(r.status);
+      var s = cardEl.querySelector('.saved'); if(s){ s.classList.add('on'); setTimeout(function(){ s.classList.remove('on'); }, 1200); }
+      if(field === 'status' || field === 'outreach_state'){ stats(); }
+    }).catch(function(e){
+      toast(); alert('الحفظ مافيش: ' + e.message);
+    });
+  }
+
+  el('q').addEventListener('input', function(){ shown = PAGE; render(); });
+  el('list').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-copy]') : null;
+    if(!b) return;
+    var p = b.parentNode.querySelector('p');
+    var t = p ? p.innerText : '';
+    if(!t || !navigator.clipboard){ b.textContent = 'اختار النص وانسخه'; return; }
+    navigator.clipboard.writeText(t).then(function(){
+      b.textContent = 'اتنسخ';
+      setTimeout(function(){ b.textContent = 'انسخ النص'; }, 1400);
+    }).catch(function(){ b.textContent = 'اختار النص وانسخه'; });
+  });
+  el('city').addEventListener('change', function(){ shown = PAGE; render(); });
+  el('cat').addEventListener('change', function(){ shown = PAGE; render(); });
+  el('country').addEventListener('change', function(){ shown = PAGE; render(); });
+  el('chan').addEventListener('change', function(){ outsideOnly = false; el('igout').classList.remove('on'); shown = PAGE; render(); });
+  el('igout').onclick = function(){
+    outsideOnly = !outsideOnly;
+    el('igout').classList.toggle('on', outsideOnly);
+    if(outsideOnly) el('chan').value = 'instagram';
+    shown = PAGE; render();
+  };
+  el('login-form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var msg = el('li-msg'); msg.textContent = '';
+    signIn(el('li-email').value.trim(), el('li-pass').value).then(function(){
+      gate(false); load();
+    }).catch(function(e){ msg.textContent = 'الدخول مافيش: ' + e.message; });
+  });
+  el('signout').addEventListener('click', function(){ signOut(); });
+  load();
+</script>
+</body>
+</html>
